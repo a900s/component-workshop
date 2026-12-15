@@ -33,18 +33,22 @@ export function IslandMap({ missions }: Props) {
         0.1,
         100,
       );
-      camera.position.set(0, 12, 16);
-      camera.lookAt(0, 0.4, 0);
+      camera.position.set(0, 11, 13.5);
+      camera.lookAt(0, 0.35, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(host.clientWidth, host.clientHeight);
       host.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-      const sun = new THREE.DirectionalLight(0xfff2d6, 1.1);
+      scene.add(new THREE.HemisphereLight(0xb8e0f0, 0x3d6b4f, 0.85));
+      const sun = new THREE.DirectionalLight(0xfff2d6, 1.25);
       sun.position.set(6, 10, 4);
+      sun.castShadow = true;
       scene.add(sun);
+      const fill = new THREE.DirectionalLight(0xa8d8ff, 0.35);
+      fill.position.set(-5, 4, -3);
+      scene.add(fill);
 
       const pads: THREE.Object3D[] = [];
       const root = new THREE.Group();
@@ -57,8 +61,18 @@ export function IslandMap({ missions }: Props) {
           if (disposed) return;
           root.add(gltf.scene);
           gltf.scene.traverse((obj) => {
-            if (obj.name.startsWith("Pad_") || obj.name.startsWith("Hotspot_")) {
+            const id = obj.userData?.mission_id as string | undefined;
+            if (
+              obj.name.startsWith("Pad_") ||
+              obj.name.startsWith("Hotspot_") ||
+              obj.name.startsWith("Icon_") ||
+              id
+            ) {
               pads.push(obj);
+            }
+            if ((obj as THREE.Mesh).isMesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
             }
           });
           setHint("拖曳旋轉 · 點橘色登島點進關");

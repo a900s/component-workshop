@@ -44,25 +44,28 @@ export function LedBench3D({ onSolved, onFallback }: Props) {
 
     try {
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#d9f0f2");
+      scene.background = new THREE.Color("#b9e4ea");
       const camera = new THREE.PerspectiveCamera(
-        40,
+        38,
         host.clientWidth / Math.max(host.clientHeight, 1),
         0.1,
         50,
       );
-      camera.position.set(0, 2.2, 3.4);
-      camera.lookAt(0, 0.3, 0);
+      camera.position.set(-0.1, 2.7, 4.4);
+      camera.lookAt(-0.05, 0.2, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(host.clientWidth, host.clientHeight);
       host.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-      const key = new THREE.DirectionalLight(0xffffff, 1.0);
-      key.position.set(2, 4, 3);
+      scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x6b4a2e, 0.7));
+      const key = new THREE.DirectionalLight(0xfff5e6, 1.25);
+      key.position.set(2.5, 4.5, 3);
       scene.add(key);
+      const rim = new THREE.DirectionalLight(0x9ad0ff, 0.4);
+      rim.position.set(-3, 2, -2);
+      scene.add(rim);
 
       const root = new THREE.Group();
       scene.add(root);
