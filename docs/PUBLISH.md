@@ -5,6 +5,8 @@
 遠端：`https://github.com/a900s/component-workshop`  
 永久站（Hobby）：`https://component-workshop-lgm19.vercel.app`
 
+照片素材：`public/components/arduino-uno-real.jpg` 來自 Wikimedia Commons《Arduino Uno - R3》（教學使用）。
+
 ## 上傳前檢查
 
 ```bash
