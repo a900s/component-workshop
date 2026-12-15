@@ -18,6 +18,24 @@ function isPayload(body: unknown): body is ClearPayload {
   );
 }
 
+function isVercelRuntime(): boolean {
+  return Boolean(process.env.VERCEL);
+}
+
+async function appendLocalClear(row: Record<string, unknown>): Promise<"local" | "tmp" | "skip"> {
+  // Vercel filesystem is ephemeral; prefer /tmp so the request still succeeds.
+  const base = isVercelRuntime()
+    ? path.join("/tmp", "component-workshop")
+    : path.join(process.cwd(), "data");
+  try {
+    await mkdir(base, { recursive: true });
+    await appendFile(path.join(base, "clears.jsonl"), `${JSON.stringify(row)}\n`, "utf8");
+    return isVercelRuntime() ? "tmp" : "local";
+  } catch {
+    return "skip";
+  }
+}
+
 export async function POST(req: Request) {
   let body: unknown;
   try {
@@ -41,16 +59,16 @@ export async function POST(req: Request) {
     detail_json: JSON.stringify(body.detail || {}),
   };
 
-  const dataDir = path.join(process.cwd(), "data");
-  await mkdir(dataDir, { recursive: true });
-  await appendFile(
-    path.join(dataDir, "clears.jsonl"),
-    `${JSON.stringify(row)}\n`,
-    "utf8",
-  );
-
+  const localMode = await appendLocalClear(row);
   const webhook = process.env.SHEETS_WEBHOOK_URL?.trim();
-  let sheetNote = "已寫入本機 data/clears.jsonl";
+  const notes: string[] = [];
+
+  if (localMode === "local") {
+    notes.push("已寫入本機 data/clears.jsonl");
+  } else if (localMode === "tmp") {
+    notes.push("已暫存於伺服器（Vercel 不永久保留）");
+  }
+
   if (webhook) {
     try {
       const res = await fetch(webhook, {
@@ -59,14 +77,19 @@ export async function POST(req: Request) {
         body: JSON.stringify(row),
       });
       if (!res.ok) {
-        sheetNote = `本機已存；Sheet webhook HTTP ${res.status}`;
+        notes.push(`Sheet webhook HTTP ${res.status}`);
       } else {
-        sheetNote = "本機已存，並已送到 Sheet webhook";
+        notes.push("已送到 Sheet webhook");
       }
     } catch {
-      sheetNote = "本機已存；Sheet webhook 連線失敗";
+      notes.push("Sheet webhook 連線失敗");
     }
+  } else if (isVercelRuntime()) {
+    notes.push("尚未設定 SHEETS_WEBHOOK_URL，通關僅畫面確認");
   }
 
-  return NextResponse.json({ ok: true, note: sheetNote });
+  return NextResponse.json({
+    ok: true,
+    note: notes.join("；") || "通關已記錄",
+  });
 }

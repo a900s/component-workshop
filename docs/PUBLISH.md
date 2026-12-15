@@ -19,3 +19,23 @@ npm run build
 ## CI
 
 GitHub Actions（`.github/workflows/ci.yml`）需 PAT 含 `workflow` scope 才能推送；目前用本機 `npm run build` + `scripts/check_public_names.sh` 驗證。之後補 workflow 檔即可。
+
+## Vercel（免費 Hobby）
+
+規劃：GitHub 管碼，Vercel 給學生玩。Hobby 個人方案免費即可。
+
+1. 用 **a900s** 登入 [vercel.com](https://vercel.com)（可用 GitHub 登入）。
+2. **Add New → Project** → Import `a900s/component-workshop`。
+3. Framework 選 Next.js；Root Directory 維持 `.`；不必設 Environment Variables（Sheet 之後再加 `SHEETS_WEBHOOK_URL`）。
+4. Deploy。網址會是 `https://component-workshop-….vercel.app`（可再改成固定專案名）。
+5. 之後 `git push` 到 `main` 會自動重新部署。
+
+通關 API：本機寫 `data/clears.jsonl`；在 Vercel 僅暫存、不永久保留。正式記分要另同意後設 Sheet webhook。
+
+CLI（已登入時）：
+
+```bash
+cd ~/campus/stem-island-hw
+npx vercel@latest link --yes
+npx vercel@latest --prod --yes
+```
