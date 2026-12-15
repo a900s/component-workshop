@@ -24,18 +24,26 @@ GitHub Actions（`.github/workflows/ci.yml`）需 PAT 含 `workflow` scope 才�
 
 規劃：GitHub 管碼，Vercel 給學生玩。Hobby 個人方案免費即可。
 
-1. 用 **a900s** 登入 [vercel.com](https://vercel.com)（可用 GitHub 登入）。
+### 建議：接 GitHub 永久專案（正式給學生）
+
+1. 用 **a900s** 登入 [vercel.com](https://vercel.com)（GitHub 登入）。
 2. **Add New → Project** → Import `a900s/component-workshop`。
 3. Framework 選 Next.js；Root Directory 維持 `.`；不必設 Environment Variables（Sheet 之後再加 `SHEETS_WEBHOOK_URL`）。
-4. Deploy。網址會是 `https://component-workshop-….vercel.app`（可再改成固定專案名）。
+4. Deploy。網址會是 `https://component-workshop-….vercel.app`（可在專案 Settings 改名）。
 5. 之後 `git push` 到 `main` 會自動重新部署。
 
-通關 API：本機寫 `data/clears.jsonl`；在 Vercel 僅暫存、不永久保留。正式記分要另同意後設 Sheet webhook。
-
-CLI（已登入時）：
+### CLI 臨時預覽（未登入也可）
 
 ```bash
 cd ~/campus/stem-island-hw
+npx vercel@latest deploy --temporary --yes
+```
+
+會得到臨時網址（約 60 分鐘）與 **Claim** 連結；用 a900s 登入 Vercel 後 claim，即可把該部署納入你的帳號。已登入後改用：
+
+```bash
 npx vercel@latest link --yes
 npx vercel@latest --prod --yes
 ```
+
+通關 API：本機寫 `data/clears.jsonl`；在 Vercel 僅暫存、不永久保留。正式記分要另同意後設 Sheet webhook。
