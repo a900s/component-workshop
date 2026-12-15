@@ -2,6 +2,7 @@ import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import type { ClearPayload } from "@/lib/types";
+import ingest from "@/lib/sheets-ingest.json";
 
 export const runtime = "nodejs";
 
@@ -22,18 +23,81 @@ function isVercelRuntime(): boolean {
   return Boolean(process.env.VERCEL);
 }
 
-async function appendLocalClear(row: Record<string, unknown>): Promise<"local" | "tmp" | "skip"> {
-  // Vercel filesystem is ephemeral; prefer /tmp so the request still succeeds.
+function webhookTarget(): string {
+  return (
+    process.env.SHEETS_WEBHOOK_URL?.trim() ||
+    (ingest as { formResponseUrl?: string }).formResponseUrl ||
+    ""
+  );
+}
+
+async function appendLocalClear(
+  row: Record<string, unknown>,
+): Promise<"local" | "tmp" | "skip"> {
   const base = isVercelRuntime()
     ? path.join("/tmp", "component-workshop")
     : path.join(process.cwd(), "data");
   try {
     await mkdir(base, { recursive: true });
-    await appendFile(path.join(base, "clears.jsonl"), `${JSON.stringify(row)}\n`, "utf8");
+    await appendFile(
+      path.join(base, "clears.jsonl"),
+      `${JSON.stringify(row)}\n`,
+      "utf8",
+    );
     return isVercelRuntime() ? "tmp" : "local";
   } catch {
     return "skip";
   }
+}
+
+async function postClearWebhook(
+  webhook: string,
+  row: {
+    timestamp: string;
+    mission_id: string;
+    class: string;
+    seat: string;
+    name: string;
+    score: number;
+    passed: boolean;
+    attempts?: string | number;
+    detail_json: string;
+  },
+): Promise<{ ok: boolean; note: string }> {
+  if (webhook.includes("/formResponse")) {
+    const entries = (ingest as { formEntries: Record<string, string> }).formEntries;
+    const body = new URLSearchParams();
+    body.set(`entry.${entries.timestamp}`, row.timestamp);
+    body.set(`entry.${entries.mission_id}`, row.mission_id);
+    body.set(`entry.${entries.class}`, row.class);
+    body.set(`entry.${entries.seat}`, row.seat);
+    body.set(`entry.${entries.name}`, row.name);
+    body.set(`entry.${entries.score}`, String(row.score));
+    body.set(`entry.${entries.passed}`, row.passed ? "true" : "false");
+    body.set(`entry.${entries.attempts}`, String(row.attempts ?? ""));
+    body.set(`entry.${entries.detail_json}`, row.detail_json);
+    const res = await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      redirect: "manual",
+    });
+    // Google Form often returns 200 or 302
+    if (res.status >= 200 && res.status < 400) {
+      return { ok: true, note: "已送到 a900s 通關表（Form）" };
+    }
+    return { ok: false, note: `Form webhook HTTP ${res.status}` };
+  }
+
+  const res = await fetch(webhook, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(row),
+  });
+  if (!res.ok) {
+    return { ok: false, note: `Sheet webhook HTTP ${res.status}` };
+  }
+  return { ok: true, note: "已送到 Sheet webhook" };
 }
 
 export async function POST(req: Request) {
@@ -60,7 +124,7 @@ export async function POST(req: Request) {
   };
 
   const localMode = await appendLocalClear(row);
-  const webhook = process.env.SHEETS_WEBHOOK_URL?.trim();
+  const webhook = webhookTarget();
   const notes: string[] = [];
 
   if (localMode === "local") {
@@ -71,16 +135,8 @@ export async function POST(req: Request) {
 
   if (webhook) {
     try {
-      const res = await fetch(webhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(row),
-      });
-      if (!res.ok) {
-        notes.push(`Sheet webhook HTTP ${res.status}`);
-      } else {
-        notes.push("已送到 Sheet webhook");
-      }
+      const result = await postClearWebhook(webhook, row);
+      notes.push(result.note);
     } catch {
       notes.push("Sheet webhook 連線失敗");
     }

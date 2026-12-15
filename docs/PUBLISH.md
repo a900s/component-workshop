@@ -46,4 +46,5 @@ npx vercel@latest link --yes
 npx vercel@latest --prod --yes
 ```
 
-通關 API：本機寫 `data/clears.jsonl`；在 Vercel 僅暫存、不永久保留。正式記分要另同意後設 Sheet webhook。
+通關 API：本機寫 `data/clears.jsonl`；正式記分走 **a900s Google Form → Sheet**（見 `src/lib/sheets-ingest.json`）。  
+`SHEETS_WEBHOOK_URL` 可覆寫；未設時用內建 Form Response URL。Hermes 每 3 分鐘把 Form 回覆同步到 Clears 分頁（`scripts/sync_form_clears.py`）。

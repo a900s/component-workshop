@@ -25,13 +25,15 @@ GitHub 儲存庫名稱之後用 `component-workshop`。
 LED、伺服馬達、點矩陣、三色 LED、按鈕、蜂鳴器、超音波、光敏電阻。  
 定義在 `missions/catalog.json`（執行時讀 `src/lib/catalog.json`）。
 
-## Sheet（選用）
+## Sheet（a900s）
 
-1. 建通關表，欄位見 `docs/sheet-clears.csv`
-2. Apps Script 收 POST JSON 後 appendRow
-3. 設環境變數 `SHEETS_WEBHOOK_URL`
+通關表與系統用 Form 已由 a900s 建立；設定在 `src/lib/sheets-ingest.json`（本機完整設定：`~/campus/config/component_workshop_sheets.yaml`）。
 
-未設定時，通關會寫入 `data/clears.jsonl`。此檔含班級座號姓名，**不要上傳公開庫**。
+1. 學生通關 → `/api/clear` → Google Form Response  
+2. Hermes 定期 `scripts/sync_form_clears.py` → Sheet「Clears」分頁  
+3. 可用環境變數 `SHEETS_WEBHOOK_URL` 覆寫（Form URL 或 Apps Script）
+
+本機另寫 `data/clears.jsonl`（含班級座號姓名，**不要上傳公開庫**）。
 
 ## 部署
 
