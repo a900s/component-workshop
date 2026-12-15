@@ -15,3 +15,7 @@ npm run build
 ## 維護
 
 本機路徑暫為 `~/campus/stem-island-hw`。公開顯示名稱是元件工坊／`component-workshop`。
+
+## CI
+
+GitHub Actions（`.github/workflows/ci.yml`）需 PAT 含 `workflow` scope 才能推送；目前用本機 `npm run build` + `scripts/check_public_names.sh` 驗證。之後補 workflow 檔即可。
