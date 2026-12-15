@@ -1,0 +1,9 @@
+mission_id,title,component,pass_score,classroom_title,published
+si-01-led,任務1｜點亮第一顆燈,LED 燈,80,元件工坊任務1：LED 燈,false
+si-02-servo,任務2｜轉到指定角度,伺服馬達,80,元件工坊任務2：伺服馬達,false
+si-03-matrix,任務3｜點矩陣腳位對號入座,LED 點矩陣,80,元件工坊任務3：LED 點矩陣,false
+si-04-rgb,任務4｜混出指定顏色,三色 LED,80,元件工坊任務4：三色 LED,false
+si-05-button,任務5｜用按鈕開關控制,按鈕,80,元件工坊任務5：按鈕,false
+si-06-buzzer,任務6｜讓蜂鳴器出聲,蜂鳴器,80,元件工坊任務6：蜂鳴器,false
+si-07-ultrasonic,任務7｜量距離的四隻腳,超音波,80,元件工坊任務7：超音波,false
+si-08-ldr,任務8｜光線變電阻,光敏電阻,80,元件工坊任務8：光敏電阻,false

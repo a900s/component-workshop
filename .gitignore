@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# 參考簡報截圖不上公開庫
+assets/components/slide*.jpg
+public/components/slide*.jpg
+
+# Blender 本機暫存
+blender/**/*.blend1
+blender/**/*.blend2
+*.blend@

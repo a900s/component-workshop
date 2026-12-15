@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --sky: #7ec8e3;
+  --sea: #0b6e6a;
+  --sand: #f6e2b3;
+  --coral: #ff6b4a;
+  --wood: #8b5e3c;
+  --ink: #0b3c46;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body), sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 20% 0%, #b8e6f2 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 10%, #ffe3a8 0%, transparent 40%),
+    linear-gradient(180deg, #7ec8e3 0%, #4fa8c0 38%, #0b6e6a 38.2%, #085a57 100%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: #ff6b4a;
+  color: white;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.floaty {
+  animation: floaty 5s ease-in-out infinite;
+}
+
+.floaty-delay {
+  animation-delay: 1.4s;
+}
+
+@keyframes wire-pop {
+  0% {
+    stroke-dashoffset: 40;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.wire-pop {
+  stroke-dasharray: 6 2;
+  animation: wire-pop 0.45s ease-out both;
+}
+
+.led-off {
+  background: radial-gradient(circle at 35% 30%, #ffb0b0, #6b1818 70%);
+}
+
+.led-on {
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ff6a3d 55%, #b01010);
+  box-shadow: 0 0 22px rgba(255, 120, 40, 0.9);
+  animation: led-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes led-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.15);
+  }
+}
+
+.servo-arm {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.matrix-dot {
+  background: #39ff88;
+  animation: matrix-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes matrix-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.rgb-glow {
+  animation: led-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes buzzer-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+.buzzer-shake {
+  animation: buzzer-shake 0.08s linear infinite;
+}
+
+.buzz-ring,
+.sonar-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 107, 74, 0.55);
+  width: 6rem;
+  height: 6rem;
+  animation: ring-out 1.2s ease-out infinite;
+}
+
+.buzz-ring-delay,
+.sonar-ring-delay {
+  animation-delay: 0.4s;
+}
+
+@keyframes ring-out {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.island-card {
+  background: linear-gradient(165deg, #fff8e8 0%, #f6e2b3 70%, #e8c98a 100%);
+  box-shadow:
+    0 18px 40px rgba(11, 60, 70, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}

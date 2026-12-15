@@ -1,0 +1,388 @@
+{
+  "project": "component-workshop",
+  "title": "元件工坊・任務（自訂作業）",
+  "source": "Arduino 入門元件教學：LED、伺服、點矩陣、三色 LED、按鈕、蜂鳴器、超音波、光敏電阻",
+  "separateFrom": "campus_quiz_pair／加分小測驗（Forms）",
+  "stack": {
+    "code": "GitHub",
+    "host": "Vercel",
+    "progress": "Google Sheet",
+    "gradeReturn": "Google Classroom"
+  },
+  "identity": {
+    "studentFields": [
+      "class",
+      "seat",
+      "name"
+    ],
+    "note": "先座號姓名；通關寫 Sheet，之後批次回 Classroom 成績"
+  },
+  "scoring": {
+    "passScore": 80,
+    "maxScore": 100,
+    "attempts": "unlimited_keep_highest"
+  },
+  "missions": [
+    {
+      "id": "si-01-led",
+      "order": 1,
+      "slide": 7,
+      "component": "LED 燈",
+      "title": "任務1｜點亮第一顆燈",
+      "template": "wire_match",
+      "objective": "正確接好 LED 極性與腳位，讓模擬燈亮起。",
+      "facts": [
+        "LED 常用來做簡易測試，也是入門第一範例",
+        "長腳接高電位（數位腳 0～13）",
+        "短腳接低電位（GND）"
+      ],
+      "play": {
+        "type": "drag_wire",
+        "parts": [
+          "LED 長腳(+)",
+          "LED 短腳(−)",
+          "開發板 D13",
+          "開發板 GND"
+        ],
+        "correctPairs": [
+          [
+            "LED 長腳(+)",
+            "開發板 D13"
+          ],
+          [
+            "LED 短腳(−)",
+            "開發板 GND"
+          ]
+        ],
+        "failHints": {
+          "reversed": "極性反了：長腳(+)接開發板數位腳，短腳(−)接 GND",
+          "bothHigh": "短腳要接到開發板 GND"
+        },
+        "winWhen": "LED 接到開發板正確腳位，並可亮燈／關燈"
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務1：LED 燈",
+        "points": 100
+      },
+      "asset": "assets/components/slide7_img0.jpg"
+    },
+    {
+      "id": "si-02-servo",
+      "order": 2,
+      "slide": 8,
+      "component": "伺服馬達",
+      "title": "任務2｜轉到指定角度",
+      "template": "wire_match_then_set",
+      "objective": "接好橘／紅／黑線後，用程式指令 myservo.write(90) 讓伺服轉到 90°。",
+      "facts": [
+        "伺服馬達角度由程式控制，不是用手扳",
+        "橘色＝訊號腳（常接 D9）；紅色＝正電(5V)；黑色＝負電(GND)",
+        "Arduino 常用 myservo.write(度數); 設 0°～180°"
+      ],
+      "play": {
+        "type": "wire_then_angle",
+        "wirePairs": [
+          [
+            "伺服 橘線(訊號)",
+            "開發板 D9"
+          ],
+          [
+            "伺服 紅線(+)",
+            "開發板 5V"
+          ],
+          [
+            "伺服 黑線(−)",
+            "開發板 GND"
+          ]
+        ],
+        "targetAngle": 90,
+        "tolerance": 0,
+        "winWhen": "三線接對，並執行 write(90) 讓手臂轉到 90°"
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務2：伺服馬達",
+        "points": 100
+      },
+      "asset": "assets/components/slide8_img0.jpg"
+    },
+    {
+      "id": "si-03-matrix",
+      "order": 3,
+      "slide": 9,
+      "component": "LED 點矩陣",
+      "title": "任務3｜點矩陣腳位對號入座",
+      "template": "pin_label",
+      "objective": "幫 8x8 點矩陣五個腳位貼上正確標籤。",
+      "facts": [
+        "此為 8x8 矩陣，可作為跑馬燈範例",
+        "VCC＝供電(5V)；GND＝接地",
+        "DIN、CS、CLK 三個皆為訊號腳"
+      ],
+      "play": {
+        "type": "label_pins",
+        "pins": [
+          "VCC",
+          "GND",
+          "DIN",
+          "CS",
+          "CLK"
+        ],
+        "roles": {
+          "VCC": "供電 5V",
+          "GND": "接地",
+          "DIN": "訊號",
+          "CS": "訊號",
+          "CLK": "訊號"
+        },
+        "winWhen": "五個腳位角色全對"
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務3：LED 點矩陣",
+        "points": 100
+      },
+      "asset": "assets/components/slide9_img0.jpg"
+    },
+    {
+      "id": "si-04-rgb",
+      "order": 4,
+      "slide": 10,
+      "component": "三色 LED",
+      "title": "任務4｜混出指定顏色",
+      "template": "wire_pwm_color",
+      "objective": "接好 V／R／G／B，並把 R、G、B 接到可 PWM 的 ~ 腳，調出指定色。",
+      "facts": [
+        "三色 LED 可發出紅、藍、綠三種基本色",
+        "V＝正電腳(3.3V)；R／B／G 分別控制紅／藍／綠",
+        "R、G、B 建議接到標示 ~ 的腳位（類比／PWM）"
+      ],
+      "play": {
+        "type": "wire_and_mix",
+        "wirePairs": [
+          [
+            "RGB V",
+            "開發板 3.3V"
+          ],
+          [
+            "RGB R",
+            "開發板 PWM~(紅)"
+          ],
+          [
+            "RGB G",
+            "開發板 PWM~(綠)"
+          ],
+          [
+            "RGB B",
+            "開發板 PWM~(藍)"
+          ]
+        ],
+        "targetColor": "黃",
+        "mixRule": {
+          "R": "on",
+          "G": "on",
+          "B": "off"
+        },
+        "winWhen": "腳位規則正確且混出黃色"
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務4：三色 LED",
+        "points": 100
+      },
+      "asset": "assets/components/slide10_img0.jpg"
+    },
+    {
+      "id": "si-05-button",
+      "order": 5,
+      "slide": 11,
+      "component": "按鈕",
+      "title": "任務5｜用按鈕開關控制",
+      "template": "wire_then_logic",
+      "objective": "接好 S／V／G，並完成「按下→開、放開→關」的控制邏輯。",
+      "facts": [
+        "按鈕藉由傳送開／關訊號控制各種元件",
+        "S＝訊號；V＝正電(3.3V)；G＝負電(GND)"
+      ],
+      "play": {
+        "type": "wire_and_toggle",
+        "wirePairs": [
+          [
+            "按鈕 S",
+            "開發板 訊號腳"
+          ],
+          [
+            "按鈕 V",
+            "開發板 3.3V"
+          ],
+          [
+            "按鈕 G",
+            "開發板 GND"
+          ]
+        ],
+        "logic": "pressed=ON, released=OFF",
+        "winWhen": "接線正確，且模擬按下時負載亮、放開熄滅"
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務5：按鈕",
+        "points": 100
+      },
+      "asset": "assets/components/slide11_img0.jpg"
+    },
+    {
+      "id": "si-06-buzzer",
+      "order": 6,
+      "slide": 12,
+      "component": "蜂鳴器",
+      "title": "任務6｜讓蜂鳴器出聲",
+      "template": "wire_polarity",
+      "objective": "依＋／－接好蜂鳴器並觸發聲音（教學關以正確接線為通關）。",
+      "facts": [
+        "蜂鳴器可產生聲音；實體常標示 ＋、－",
+        "＋＝訊號腳；－＝負電(GND)",
+        "注意：實體接反有時仍會響，但本關仍以正確接線為準"
+      ],
+      "play": {
+        "type": "wire_match",
+        "correctPairs": [
+          [
+            "蜂鳴器 ＋",
+            "開發板 訊號腳"
+          ],
+          [
+            "蜂鳴器 −",
+            "開發板 GND"
+          ]
+        ],
+        "trap": "允許學生選「接反也能響」作為知識題加分，但通關仍要標準接法",
+        "winWhen": "＋接訊號、－接 GND，且觸發有聲",
+        "parts": [
+          "蜂鳴器 ＋",
+          "蜂鳴器 −",
+          "開發板 訊號腳",
+          "開發板 GND"
+        ]
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務6：蜂鳴器",
+        "points": 100
+      },
+      "asset": "assets/components/slide12_img0.jpg"
+    },
+    {
+      "id": "si-07-ultrasonic",
+      "order": 7,
+      "slide": 13,
+      "component": "超音波",
+      "title": "任務7｜量距離的四隻腳",
+      "template": "pin_label",
+      "objective": "為 HC-SR04 的 Vcc／Trig／Echo／Gnd 選對用途。",
+      "facts": [
+        "超音波用來偵測物體距離",
+        "VCC＝正電(5V)；Trig＝發射；Echo＝接收；Gnd＝負電(GND)"
+      ],
+      "play": {
+        "type": "label_pins",
+        "pins": [
+          "Vcc",
+          "Trig",
+          "Echo",
+          "Gnd"
+        ],
+        "roles": {
+          "Vcc": "正電 5V",
+          "Trig": "發射超音波",
+          "Echo": "接收超音波",
+          "Gnd": "接地"
+        },
+        "bonus": "依距離區間點亮不同 LED（選做）",
+        "winWhen": "四腳用途全對"
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務7：超音波",
+        "points": 100
+      },
+      "asset": "assets/components/slide13_img0.jpg"
+    },
+    {
+      "id": "si-08-ldr",
+      "order": 8,
+      "slide": 14,
+      "component": "光敏電阻",
+      "title": "任務8｜光線變電阻",
+      "template": "wire_analog",
+      "objective": "依紅／綠／藍點接好 3.3V、類比腳、GND。",
+      "facts": [
+        "紅點＝正電腳(3.3V)",
+        "綠點＝接到類比腳(A0～A5)",
+        "藍點＝負電腳(GND)"
+      ],
+      "play": {
+        "type": "wire_match",
+        "correctPairs": [
+          [
+            "光敏 紅(＋)",
+            "開發板 3.3V"
+          ],
+          [
+            "光敏 綠(訊號)",
+            "開發板 A0"
+          ],
+          [
+            "光敏 藍(−)",
+            "開發板 GND"
+          ]
+        ],
+        "failHints": {
+          "greenToDigital": "綠點要接類比腳 A0～A5，不是一般數位腳"
+        },
+        "winWhen": "三線接對；模擬環境變暗時讀值變化",
+        "parts": [
+          "光敏 紅(＋)",
+          "光敏 綠(訊號)",
+          "光敏 藍(−)",
+          "開發板 3.3V",
+          "開發板 A0",
+          "開發板 GND"
+        ]
+      },
+      "classroom": {
+        "assignmentTitle": "元件工坊任務8：光敏電阻",
+        "points": 100
+      },
+      "asset": "assets/components/slide14_img0.jpg"
+    }
+  ],
+  "sidebarAlsoListed": [
+    {
+      "component": "Arduino UNO",
+      "note": "各關共用開發板，可做導引關或說明頁，非 7–14 專頁"
+    },
+    {
+      "component": "麵包板",
+      "note": "可做進階接線台背景，非 7–14 專頁"
+    },
+    {
+      "component": "溫溼度傳感器",
+      "note": "PPT 側欄有；詳細頁多在第15頁，本批未納入"
+    }
+  ],
+  "sheet": {
+    "assignments": [
+      "mission_id",
+      "title",
+      "component",
+      "pass_score",
+      "classroom_title",
+      "published"
+    ],
+    "clears": [
+      "timestamp",
+      "mission_id",
+      "class",
+      "seat",
+      "name",
+      "score",
+      "passed",
+      "attempts",
+      "detail_json"
+    ]
+  }
+}
