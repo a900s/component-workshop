@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { normalizePair, pairsMatch } from "@/lib/pairs";
+import { pairsMatch } from "@/lib/pairs";
+import { RealisticLed } from "./RealisticLed";
 
 const COMPONENT = {
   long: "LED 長腳(+)",
@@ -23,19 +24,21 @@ const CORRECT = CORRECT_LED_PAIRS;
 type Props = {
   onSolved: (detail: { pairs: [string, string][] }) => void;
   ledOn?: boolean;
-  /** After clear wiring: show final wires, no more clicks */
   locked?: boolean;
   lockedPairs?: [string, string][];
 };
 
 type Pt = { x: number; y: number };
 
+/** Click targets in the SVG board viewBox */
 const PINS: Record<string, Pt> = {
-  [COMPONENT.long]: { x: 118, y: 248 },
-  [COMPONENT.short]: { x: 82, y: 228 },
-  [BOARD.d13]: { x: 348, y: 268 },
-  [BOARD.gnd]: { x: 292, y: 92 },
-};
+  // match RealisticLedInline inside translate(40,40)
+  [COMPONENT.short]: { x: 92, y: 228 },
+  [COMPONENT.long]: { x: 140, y: 250 },
+  // match Uno board inside translate(250,48)
+  [BOARD.gnd]: { x: 300, y: 71 },
+  [BOARD.d13]: { x: 459, y: 248 },
+}
 
 export function LedArduinoBench({
   onSolved,
@@ -48,7 +51,7 @@ export function LedArduinoBench({
     lockedPairs || (locked ? CORRECT : []),
   );
   const [message, setMessage] = useState(
-    locked ? "接線完成" : "點 LED 的腳，再點開發板上的腳位。",
+    locked ? "接線完成" : "先點 LED 的長腳或短腳，再點開發板上的腳位。",
   );
 
   const used = useMemo(() => {
@@ -71,8 +74,8 @@ export function LedArduinoBench({
       setSelected(id);
       setMessage(
         isComponent(id)
-          ? `已選 ${id}，請點開發板上的腳位`
-          : `已選 ${id}，請點 LED 的長腳或短腳`,
+          ? `已選 ${id.replace("LED ", "").replace("開發板 ", "")}，請點開發板腳位`
+          : `已選 ${id.replace("開發板 ", "")}，請點 LED 長腳或短腳`,
       );
       return;
     }
@@ -109,227 +112,248 @@ export function LedArduinoBench({
   function reset() {
     setPairs([]);
     setSelected(null);
-    setMessage("點 LED 的腳，再點開發板上的腳位。");
+    setMessage("先點 LED 的長腳或短腳，再點開發板上的腳位。");
   }
 
+  const highlightLeg =
+    selected === COMPONENT.long
+      ? "long"
+      : selected === COMPONENT.short
+        ? "short"
+        : null;
+
   return (
-    <div className="overflow-hidden rounded-[1.75rem] bg-[#6eb7c9] shadow-[0_25px_60px_rgba(11,60,70,0.35)] ring-1 ring-white/30">
-      <div className="relative bg-[linear-gradient(180deg,#9fd6e6_0%,#6eb7c9_42%,#4f9e8f_42%,#3d7f72_100%)] px-3 pb-3 pt-4 sm:px-5">
-        <div className="mb-2 flex items-center justify-between px-1">
-          <p className="font-display text-sm font-semibold text-[#0b3c46]/90">
-            工作台 · LED × 開發板
-          </p>
-          {!locked ? (
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-full bg-white/50 px-3 py-1 text-[11px] font-medium text-[#0b3c46] hover:bg-white/80"
-            >
-              重接
-            </button>
-          ) : (
-            <span className="rounded-full bg-[#ff6b4a]/20 px-3 py-1 text-[11px] font-semibold text-[#0b3c46]">
-              {ledOn ? "亮燈中" : "關燈"}
-            </span>
-          )}
+    <div className="overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-[#eee] bg-[#fafafa] px-4 py-2.5">
+        <div>
+          <p className="text-sm font-bold text-[#222]">接線練習 · LED × 開發板</p>
+          <p className="text-xs text-[#666]">長腳接高電位（D13），短腳接 GND</p>
+        </div>
+        {!locked ? (
+          <button
+            type="button"
+            onClick={reset}
+            className="rounded-full bg-[#f3f4f6] px-3 py-1 text-xs font-semibold text-[#333] hover:bg-[#e5e7eb]"
+          >
+            重接
+          </button>
+        ) : null}
+      </div>
+
+      <div className="grid gap-0 lg:grid-cols-[200px_minmax(0,1fr)]">
+        {/* Left: clear LED callout like tutorial docs */}
+        <div className="flex flex-col items-center justify-center gap-3 border-b border-[#eee] bg-[#f8fafc] px-3 py-5 lg:border-b-0 lg:border-r">
+          <RealisticLed
+            on={ledOn}
+            color="red"
+            highlightLeg={highlightLeg}
+            showLabels
+          />
+          <div className="w-full max-w-[180px] rounded-xl border border-[#ffe0c2] bg-[#fff7ed] px-3 py-2 text-[11px] leading-relaxed text-[#9a3412]">
+            <p className="font-bold">怎麼分腳？</p>
+            <p>· 長腳＝陽極 (+)</p>
+            <p>· 短腳＝陰極 (−)／GND</p>
+            <p>· 燈帽平邊也多在陰極側</p>
+          </div>
+          <img
+            src="/components/led-real.jpg"
+            alt="實體紅光 LED"
+            className="h-24 w-full max-w-[180px] rounded-lg object-cover ring-1 ring-black/5"
+          />
         </div>
 
-        {/* Wooden desk */}
-        <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(180deg,#c48a55_0%,#a86f3f_55%,#8b5e3c_100%)] p-3 shadow-inner ring-1 ring-black/10 sm:p-4">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-white/10" />
-          <svg
-            viewBox="0 0 420 300"
-            className="mx-auto h-auto w-full max-w-xl"
-            role="img"
-            aria-label="LED 與 Arduino 接線台"
-          >
-            <defs>
-              <radialGradient id="dome" cx="35%" cy="28%" r="70%">
-                <stop offset="0%" stopColor={ledOn ? "#fff6c8" : "#ffc9c9"} />
-                <stop offset="50%" stopColor={ledOn ? "#ff7a3a" : "#e25555"} />
-                <stop offset="100%" stopColor={ledOn ? "#b10f0f" : "#7a2020"} />
-              </radialGradient>
-              <filter id="glow">
-                <feGaussianBlur stdDeviation="5" result="b" />
-                <feMerge>
-                  <feMergeNode in="b" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-              <linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#3da86a" />
-                <stop offset="100%" stopColor="#2a7d4e" />
-              </linearGradient>
-            </defs>
+        {/* Right: interactive wiring diagram */}
+        <div className="bg-white p-3 sm:p-4">
+          <svg viewBox="0 0 520 320" className="h-auto w-full">
+            {/* soft desk */}
+            <rect x="0" y="0" width="520" height="320" fill="#ffffff" />
+            <rect x="16" y="16" width="488" height="288" rx="16" fill="#f8fafc" stroke="#e5e7eb" />
 
-            {/* Soft pad under parts */}
-            <rect x="24" y="36" width="160" height="230" rx="18" fill="#f3e2c4" opacity="0.55" />
-            <rect x="220" y="36" width="176" height="230" rx="18" fill="#d9f0e2" opacity="0.45" />
-
-            {/* === LED === */}
-            <g>
-              <text x="104" y="58" textAnchor="middle" fill="#5a3a22" fontSize="13" fontWeight="700">
-                LED
-              </text>
-              {ledOn ? (
-                <circle cx="100" cy="110" r="48" fill="rgba(255,140,40,0.28)" filter="url(#glow)" />
-              ) : null}
-              <ellipse
-                cx="100"
-                cy="112"
-                rx="34"
-                ry="40"
-                fill="url(#dome)"
-                stroke={ledOn ? "#ffd9a0" : "#9a3a3a"}
-                strokeWidth="2"
-                filter={ledOn ? "url(#glow)" : undefined}
+            {/* LED simplified for wiring hits */}
+            <g transform="translate(40,40)">
+              <RealisticLedInline on={ledOn} />
+              {/* clickable pads under legs */}
+              <PinDot
+                cx={PINS[COMPONENT.short].x - 40}
+                cy={PINS[COMPONENT.short].y - 40}
+                active={selected === COMPONENT.short}
+                used={used.has(COMPONENT.short)}
+                label="短腳"
+                onClick={() => pick(COMPONENT.short)}
+                locked={locked}
               />
-              <ellipse cx="100" cy="142" rx="36" ry="9" fill={ledOn ? "#c43b2a" : "#5c2222"} />
-              {/* legs */}
-              <rect x="112" y="148" width="6" height="88" rx="1" fill="#e8e8e8" stroke="#999" />
-              <rect x="82" y="148" width="6" height="62" rx="1" fill="#bdbdbd" stroke="#777" />
-              <text x="128" y="210" fill="#5a3a22" fontSize="10">
-                長腳(+)
-              </text>
-              <text x="48" y="190" fill="#5a3a22" fontSize="10">
-                短腳(−)
-              </text>
+              <PinDot
+                cx={PINS[COMPONENT.long].x - 40}
+                cy={PINS[COMPONENT.long].y - 40}
+                active={selected === COMPONENT.long}
+                used={used.has(COMPONENT.long)}
+                label="長腳"
+                onClick={() => pick(COMPONENT.long)}
+                locked={locked}
+              />
             </g>
 
-            {/* === Arduino === */}
-            <g>
-              <text x="308" y="58" textAnchor="middle" fill="#1d4d38" fontSize="13" fontWeight="700">
-                開發板 Arduino
+            {/* Arduino board — clean blue illustration */}
+            <g transform="translate(250,48)">
+              <rect x="0" y="0" width="230" height="220" rx="10" fill="#00979C" stroke="#006d70" strokeWidth="2" />
+              <rect x="14" y="16" width="70" height="48" rx="4" fill="#cfd8dc" stroke="#90a4ae" />
+              <text x="28" y="45" fill="#37474f" fontSize="11" fontWeight="700">
+                USB
               </text>
-              <rect x="236" y="72" width="148" height="190" rx="10" fill="url(#pcb)" stroke="#1f5c3a" strokeWidth="2" />
-              <circle cx="250" cy="88" r="4" fill="#ddd" />
-              <circle cx="370" cy="88" r="4" fill="#ddd" />
-              <circle cx="250" cy="246" r="4" fill="#ddd" />
-              <circle cx="370" cy="246" r="4" fill="#ddd" />
-              <rect x="228" y="140" width="14" height="28" rx="2" fill="#c5c9ce" />
-              <rect x="278" y="130" width="58" height="42" rx="3" fill="#171717" />
-              <text x="307" y="155" textAnchor="middle" fill="#7dffa3" fontSize="9" fontFamily="monospace">
+              <rect x="14" y="80" width="36" height="28" rx="4" fill="#263238" />
+              <text x="18" y="98" fill="#eceff1" fontSize="9">
+                電源
+              </text>
+              <rect x="90" y="70" width="70" height="70" rx="4" fill="#212121" />
+              <text x="102" y="110" fill="#fafafa" fontSize="12" fontWeight="700">
                 UNO
               </text>
-              {/* header labels */}
-              <text x="292" y="108" textAnchor="middle" fill="#e9fff2" fontSize="9">
+
+              {/* Power header row */}
+              <rect x="40" y="14" width="150" height="18" rx="3" fill="#111" />
+              <text x="8" y="28" fill="#fff" fontSize="10" fontWeight="700">
                 GND
               </text>
-              <text x="348" y="286" textAnchor="middle" fill="#e9fff2" fontSize="9">
+              {/* Digital header */}
+              <rect x="200" y="40" width="18" height="150" rx="3" fill="#111" />
+              <text x="168" y="230" fill="#fff" fontSize="10" fontWeight="700">
                 D13
               </text>
+
+              <PinDot
+                cx={PINS[BOARD.gnd].x - 250}
+                cy={PINS[BOARD.gnd].y - 48}
+                active={selected === BOARD.gnd}
+                used={used.has(BOARD.gnd)}
+                label="GND"
+                onClick={() => pick(BOARD.gnd)}
+                locked={locked}
+              />
+              <PinDot
+                cx={PINS[BOARD.d13].x - 250}
+                cy={PINS[BOARD.d13].y - 48}
+                active={selected === BOARD.d13}
+                used={used.has(BOARD.d13)}
+                label="D13"
+                onClick={() => pick(BOARD.d13)}
+                locked={locked}
+              />
             </g>
 
             {/* Wires */}
             {pairs.map(([a, b]) => {
-              const p0 = PINS[a];
-              const p1 = PINS[b];
-              if (!p0 || !p1) return null;
-              const midX = (p0.x + p1.x) / 2;
-              const path = `M ${p0.x} ${p0.y} C ${midX} ${p0.y - 30}, ${midX} ${p1.y - 30}, ${p1.x} ${p1.y}`;
-              const color = a.includes("長") ? "#ff6b4a" : "#2a6fd6";
+              const pa = PINS[a];
+              const pb = PINS[b];
+              if (!pa || !pb) return null;
+              const color =
+                normalizePairKey(a, b) ===
+                normalizePairKey(COMPONENT.long, BOARD.d13)
+                  ? "#e53935"
+                  : "#212121";
               return (
-                <path
+                <line
                   key={`${a}-${b}`}
-                  d={path}
-                  fill="none"
+                  x1={pa.x}
+                  y1={pa.y}
+                  x2={pb.x}
+                  y2={pb.y}
                   stroke={color}
-                  strokeWidth="4"
+                  strokeWidth="5"
                   strokeLinecap="round"
-                  className="wire-pop"
+                  opacity="0.9"
                 />
               );
             })}
-
-            {/* Clickable pin hit areas */}
-            <PinHit
-              cx={PINS[COMPONENT.long].x}
-              cy={PINS[COMPONENT.long].y}
-              label="長"
-              active={selected === COMPONENT.long}
-              used={used.has(COMPONENT.long)}
-              onClick={() => pick(COMPONENT.long)}
-            />
-            <PinHit
-              cx={PINS[COMPONENT.short].x}
-              cy={PINS[COMPONENT.short].y}
-              label="短"
-              active={selected === COMPONENT.short}
-              used={used.has(COMPONENT.short)}
-              onClick={() => pick(COMPONENT.short)}
-            />
-            <PinHit
-              cx={PINS[BOARD.d13].x}
-              cy={PINS[BOARD.d13].y}
-              label="D13"
-              active={selected === BOARD.d13}
-              used={used.has(BOARD.d13)}
-              onClick={() => pick(BOARD.d13)}
-            />
-            <PinHit
-              cx={PINS[BOARD.gnd].x}
-              cy={PINS[BOARD.gnd].y}
-              label="GND"
-              active={selected === BOARD.gnd}
-              used={used.has(BOARD.gnd)}
-              onClick={() => pick(BOARD.gnd)}
-            />
           </svg>
-        </div>
 
-        <p className="mt-3 text-center text-sm font-medium text-[#0b3c46]">
-          {message}
-        </p>
-        {pairs.length > 0 && (
-          <ul className="mt-2 flex flex-wrap justify-center gap-2 text-[11px] text-[#0b3c46]/85">
-            {pairs.map(([a, b]) => (
-              <li
-                key={`${a}-${b}`}
-                className="rounded-full bg-white/55 px-3 py-1"
-              >
-                {a.replace("LED ", "").replace("開發板 ", "")} →{" "}
-                {b.replace("LED ", "").replace("開發板 ", "")}
-              </li>
-            ))}
-          </ul>
-        )}
+          <p className="mt-2 text-center text-sm font-medium text-[#333]">{message}</p>
+        </div>
       </div>
     </div>
   );
 }
 
-function PinHit({
+function normalizePairKey(a: string, b: string) {
+  return [a, b].sort().join("|");
+}
+
+function PinDot({
   cx,
   cy,
-  label,
   active,
   used,
+  label,
   onClick,
+  locked,
 }: {
   cx: number;
   cy: number;
-  label: string;
   active: boolean;
   used: boolean;
+  label: string;
   onClick: () => void;
+  locked: boolean;
 }) {
   return (
     <g
-      onClick={used ? undefined : onClick}
-      className={used ? "opacity-45" : "cursor-pointer"}
+      onClick={locked ? undefined : onClick}
+      className={locked ? "" : "cursor-pointer"}
       role="button"
-      tabIndex={0}
     >
       <circle
         cx={cx}
         cy={cy}
-        r={active ? 16 : 13}
-        fill={active ? "#ff6b4a" : used ? "#f0c98a" : "#fff8e8"}
-        stroke={active ? "#fff" : "#0b3c46"}
-        strokeWidth={active ? 3 : 2}
+        r={active ? 14 : 12}
+        fill={used ? "#94a3b8" : active ? "#f59e0b" : "#fff"}
+        stroke={active ? "#b45309" : "#0f172a"}
+        strokeWidth="2.5"
       />
-      <circle cx={cx} cy={cy} r={4} fill="#333" />
-      <title>{label}</title>
+      <text
+        x={cx}
+        y={cy + 24}
+        textAnchor="middle"
+        fill="#0f172a"
+        fontSize="11"
+        fontWeight="700"
+      >
+        {label}
+      </text>
+    </g>
+  );
+}
+
+/** Compact inline LED for the wiring SVG (no outer labels). */
+function RealisticLedInline({ on }: { on: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id="inlineLed" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={on ? "#ffe0b0" : "#ff8a80"} />
+          <stop offset="55%" stopColor={on ? "#ff3d2e" : "#e53935"} />
+          <stop offset="100%" stopColor={on ? "#9b0000" : "#8e0000"} />
+        </linearGradient>
+      </defs>
+      <path
+        d="M40 100 C40 55 55 28 80 24 C105 28 120 55 120 100 L115 100 C115 100 110 112 80 112 C50 112 45 100 45 100 Z"
+        fill="url(#inlineLed)"
+        stroke="#555"
+        strokeWidth="1.5"
+        opacity="0.95"
+      />
+      <ellipse cx="80" cy="108" rx="38" ry="7" fill={on ? "#b71c1c" : "#6d1b1b"} />
+      <path d="M40 95 L40 108 L52 108" fill="none" stroke="#333" strokeWidth="3" />
+      <path d="M68 112 L68 200" stroke="#bdbdbd" strokeWidth="6" strokeLinecap="round" />
+      <path
+        d="M92 112 L92 155 L100 165 L100 210"
+        fill="none"
+        stroke="#9e9e9e"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* internal frame hint */}
+      <path d="M70 90 L70 60 L88 52 L95 72" fill="none" stroke="#7f1d1d" strokeWidth="3" opacity="0.45" />
+      {on ? <circle cx="80" cy="70" r="42" fill="rgba(255,120,40,0.18)" /> : null}
     </g>
   );
 }

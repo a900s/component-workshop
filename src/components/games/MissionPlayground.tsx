@@ -130,7 +130,8 @@ function LedWireGame({
   const [seenOn, setSeenOn] = useState(false);
   const [seenOff, setSeenOff] = useState(false);
   const [message, setMessage] = useState("接好後，試亮燈與關燈。");
-  const [use3d, setUse3d] = useState(true);
+  // Default: clear 2D teaching diagram (Webduino-style). 3D is optional lab mode.
+  const [use3d, setUse3d] = useState(false);
 
   useEffect(() => {
     if (powered) setSeenOn(true);
@@ -153,7 +154,6 @@ function LedWireGame({
     />
   );
 
-  // Prefer Blender/Three.js bench; flat SVG only if 3D fails or user opts out.
   if (use3d) {
     return (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
@@ -168,33 +168,20 @@ function LedWireGame({
               setMessage("接線完成！試著亮燈／關燈。");
             }}
           />
+          <button
+            type="button"
+            className="text-xs font-semibold text-[#0b3c46] underline"
+            onClick={() => setUse3d(false)}
+          >
+            回到清楚示意圖（建議教學用）
+          </button>
           {wired ? (
-            <div className="rounded-2xl bg-white/70 p-4 text-center shadow-sm ring-1 ring-black/5">
-              <div className="flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPowered(true)}
-                  className="rounded-full bg-[#ff6b4a] px-6 py-2.5 text-sm font-bold text-white shadow-md"
-                >
-                  亮燈
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPowered(false)}
-                  className="rounded-full bg-[#0b3c46] px-6 py-2.5 text-sm font-bold text-white shadow-md"
-                >
-                  關燈
-                </button>
-                <button
-                  type="button"
-                  onClick={finish}
-                  className="rounded-full bg-[#f6e2b3] px-6 py-2.5 text-sm font-bold text-[#0b3c46] shadow-md"
-                >
-                  確認通關
-                </button>
-              </div>
-              <p className="mt-3 text-sm font-medium text-[#0b3c46]">{message}</p>
-            </div>
+            <PowerControls
+              message={message}
+              onOn={() => setPowered(true)}
+              onOff={() => setPowered(false)}
+              onFinish={finish}
+            />
           ) : null}
         </div>
         {refPanel}
@@ -205,14 +192,23 @@ function LedWireGame({
   if (!wired) {
     return (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <LedArduinoBench
-          ledOn={false}
-          onSolved={() => {
-            setWired(true);
-            setPowered(true);
-            setMessage("接線完成！試著亮燈／關燈。");
-          }}
-        />
+        <div className="space-y-3">
+          <LedArduinoBench
+            ledOn={false}
+            onSolved={() => {
+              setWired(true);
+              setPowered(true);
+              setMessage("接線完成！試著亮燈／關燈。");
+            }}
+          />
+          <button
+            type="button"
+            className="text-xs font-semibold text-[#64748b] underline"
+            onClick={() => setUse3d(true)}
+          >
+            試試 3D 工作台（實驗）
+          </button>
+        </div>
         {refPanel}
       </div>
     );
@@ -227,34 +223,55 @@ function LedWireGame({
           lockedPairs={CORRECT_LED_PAIRS}
           onSolved={() => undefined}
         />
-        <div className="rounded-2xl bg-white/70 p-4 text-center shadow-sm ring-1 ring-black/5">
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setPowered(true)}
-              className="rounded-full bg-[#ff6b4a] px-6 py-2.5 text-sm font-bold text-white shadow-md"
-            >
-              亮燈
-            </button>
-            <button
-              type="button"
-              onClick={() => setPowered(false)}
-              className="rounded-full bg-[#0b3c46] px-6 py-2.5 text-sm font-bold text-white shadow-md"
-            >
-              關燈
-            </button>
-            <button
-              type="button"
-              onClick={finish}
-              className="rounded-full bg-[#f6e2b3] px-6 py-2.5 text-sm font-bold text-[#0b3c46] shadow-md"
-            >
-              確認通關
-            </button>
-          </div>
-          <p className="mt-3 text-sm font-medium text-[#0b3c46]">{message}</p>
-        </div>
+        <PowerControls
+          message={message}
+          onOn={() => setPowered(true)}
+          onOff={() => setPowered(false)}
+          onFinish={finish}
+        />
       </div>
       {refPanel}
+    </div>
+  );
+}
+
+function PowerControls({
+  message,
+  onOn,
+  onOff,
+  onFinish,
+}: {
+  message: string;
+  onOn: () => void;
+  onOff: () => void;
+  onFinish: () => void;
+}) {
+  return (
+    <div className="rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-black/5">
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={onOn}
+          className="rounded-full bg-[#ff6b4a] px-6 py-2.5 text-sm font-bold text-white shadow-md"
+        >
+          亮燈
+        </button>
+        <button
+          type="button"
+          onClick={onOff}
+          className="rounded-full bg-[#0b3c46] px-6 py-2.5 text-sm font-bold text-white shadow-md"
+        >
+          關燈
+        </button>
+        <button
+          type="button"
+          onClick={onFinish}
+          className="rounded-full bg-[#f6e2b3] px-6 py-2.5 text-sm font-bold text-[#0b3c46] shadow-md"
+        >
+          確認通關
+        </button>
+      </div>
+      <p className="mt-3 text-sm font-medium text-[#0b3c46]">{message}</p>
     </div>
   );
 }
