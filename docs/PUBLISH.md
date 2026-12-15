@@ -2,7 +2,8 @@
 
 帳號：`a900s`  
 庫名：`component-workshop`  
-遠端：`https://github.com/a900s/component-workshop`
+遠端：`https://github.com/a900s/component-workshop`  
+永久站（Hobby）：`https://component-workshop-lgm19.vercel.app`
 
 ## 上傳前檢查
 
