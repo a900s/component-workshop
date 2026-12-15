@@ -56,7 +56,7 @@ export function IslandMap({ missions }: Props) {
 
       const loader = new GLTFLoader();
       loader.load(
-        "/models/island-map.glb",
+        `/models/island-map.glb?v=2`,
         (gltf) => {
           if (disposed) return;
           root.add(gltf.scene);

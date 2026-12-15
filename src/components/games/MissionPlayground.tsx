@@ -145,11 +145,22 @@ function LedWireGame({
     onComplete({ pairs: correctPairs, poweredDemo: true });
   }
 
-  if (!wired) {
-    if (use3d) {
-      return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+  const refPanel = (
+    <PhysicalRef
+      src="/components/led-product.jpg"
+      title="常見 LED"
+      captions={["長腳＝陽極(+)", "短腳＝陰極(−)／GND", "實務常加限流電阻"]}
+    />
+  );
+
+  // Prefer Blender/Three.js bench; flat SVG only if 3D fails or user opts out.
+  if (use3d) {
+    return (
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+        <div className="space-y-4">
           <LedBench3D
+            locked={wired}
+            ledOn={powered}
             onFallback={() => setUse3d(false)}
             onSolved={() => {
               setWired(true);
@@ -157,14 +168,41 @@ function LedWireGame({
               setMessage("接線完成！試著亮燈／關燈。");
             }}
           />
-          <PhysicalRef
-            src="/components/led-product.jpg"
-            title="常見 LED"
-            captions={["長腳＝陽極(+)", "短腳＝陰極(−)／GND", "實務常加限流電阻"]}
-          />
+          {wired ? (
+            <div className="rounded-2xl bg-white/70 p-4 text-center shadow-sm ring-1 ring-black/5">
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPowered(true)}
+                  className="rounded-full bg-[#ff6b4a] px-6 py-2.5 text-sm font-bold text-white shadow-md"
+                >
+                  亮燈
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPowered(false)}
+                  className="rounded-full bg-[#0b3c46] px-6 py-2.5 text-sm font-bold text-white shadow-md"
+                >
+                  關燈
+                </button>
+                <button
+                  type="button"
+                  onClick={finish}
+                  className="rounded-full bg-[#f6e2b3] px-6 py-2.5 text-sm font-bold text-[#0b3c46] shadow-md"
+                >
+                  確認通關
+                </button>
+              </div>
+              <p className="mt-3 text-sm font-medium text-[#0b3c46]">{message}</p>
+            </div>
+          ) : null}
         </div>
-      );
-    }
+        {refPanel}
+      </div>
+    );
+  }
+
+  if (!wired) {
     return (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
         <LedArduinoBench
@@ -175,15 +213,7 @@ function LedWireGame({
             setMessage("接線完成！試著亮燈／關燈。");
           }}
         />
-        <PhysicalRef
-          src="/components/led-product.jpg"
-          title="常見 LED"
-          captions={[
-            "長腳＝陽極(+)",
-            "短腳＝陰極(−)／GND",
-            "實務常加限流電阻",
-          ]}
-        />
+        {refPanel}
       </div>
     );
   }
@@ -224,11 +254,7 @@ function LedWireGame({
           <p className="mt-3 text-sm font-medium text-[#0b3c46]">{message}</p>
         </div>
       </div>
-      <PhysicalRef
-        src="/components/led-product.jpg"
-        title="常見 LED"
-        captions={["長腳＝陽極(+)", "短腳＝陰極(−)／GND"]}
-      />
+      {refPanel}
     </div>
   );
 }

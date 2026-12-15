@@ -14,8 +14,8 @@ if command -v npx >/dev/null 2>&1; then
   # Prefer meshopt if available; otherwise keep original and only gate size.
   if npx --yes @gltf-transform/cli@4.1.1 inspect "$in" >/tmp/cw-gltf-inspect.txt 2>/dev/null; then
     tmp="${out}.tmp.glb"
-    if npx --yes @gltf-transform/cli@4.1.1 optimize "$in" "$tmp" \
-        --texture-compress webp --compress meshopt 2>/tmp/cw-gltf-opt.txt; then
+    # Do NOT use meshopt: Three.js needs MeshoptDecoder or load fails → ugly 2D fallback.
+    if npx --yes @gltf-transform/cli@4.1.1 prune "$in" "$tmp" 2>/tmp/cw-gltf-opt.txt; then
       mv "$tmp" "$out"
     else
       rm -f "$tmp"
